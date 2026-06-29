@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Loft — Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..600&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plaster:#F4EBDE;--cream:#FBF6EE;--sand:#E3D2BC;--espresso:#2E2117;--sienna:#9E4A2E;
+  --clay:#C77B53;--brass:#A6803F;--sage:#7C7A52;--blush:#C98C7A;
+  --ink-70:rgba(46,33,23,.70);--ink-55:rgba(46,33,23,.55);--ink-40:rgba(46,33,23,.40);
+  --ink-12:rgba(46,33,23,.12);--ink-08:rgba(46,33,23,.07);
+  --green:#5C7C5A;--red:#B0533B;
+  --font-d:"Fraunces",Georgia,serif;--font-b:"Hanken Grotesk",system-ui,sans-serif;
+  --shadow:0 18px 50px -28px rgba(46,33,23,.5);--shadow-sm:0 8px 22px -16px rgba(46,33,23,.45);
+  --radius:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-b);background:var(--plaster);color:var(--espresso);-webkit-font-smoothing:antialiased;font-size:15px;}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.4;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");}
+h1,h2,h3,h4{font-family:var(--font-d);font-weight:400;letter-spacing:-.01em;line-height:1.05}
+a{color:inherit;text-decoration:none}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+
+/* sidebar */
+.side{background:var(--espresso);color:var(--cream);padding:26px 18px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.side .brand{font-family:var(--font-d);font-size:1.5rem;padding:0 10px 4px;letter-spacing:-.01em}
+.side .brand b{color:var(--clay);font-style:italic;font-weight:500}
+.side .brand .sub{display:block;font-family:var(--font-b);font-size:.64rem;letter-spacing:.26em;text-transform:uppercase;color:rgba(251,246,238,.5);margin-top:6px;font-weight:600}
+.side nav{margin-top:22px;display:flex;flex-direction:column;gap:3px}
+.navitem{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;font-size:.92rem;font-weight:500;color:rgba(251,246,238,.72);cursor:pointer;transition:background .2s,color .2s;border:none;background:none;width:100%;text-align:left;font-family:var(--font-b)}
+.navitem .ic{width:18px;text-align:center;opacity:.85}
+.navitem:hover{background:rgba(251,246,238,.07);color:var(--cream)}
+.navitem.active{background:var(--clay);color:#fff}
+.navitem.active .ic{opacity:1}
+.side .foot{margin-top:auto;padding:14px 12px 0;border-top:1px solid rgba(251,246,238,.13);font-size:.72rem;color:rgba(251,246,238,.45);line-height:1.5}
+.side .foot b{color:rgba(251,246,238,.75);font-weight:600}
+
+/* main */
+.main{padding:26px 32px 60px;max-width:1500px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:26px;flex-wrap:wrap}
+.topbar h1{font-size:1.9rem}
+.topbar .meta{font-size:.82rem;color:var(--ink-55);margin-top:3px}
+.topbar .tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.live{display:flex;align-items:center;gap:8px;background:var(--cream);border:1px solid var(--ink-12);border-radius:100px;padding:8px 15px;font-size:.82rem;font-weight:600}
+.live .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(92,124,90,.5);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(92,124,90,.5)}70%{box-shadow:0 0 0 9px rgba(92,124,90,0)}100%{box-shadow:0 0 0 0 rgba(92,124,90,0)}}
+.seg{display:inline-flex;background:var(--cream);border:1px solid var(--ink-12);border-radius:100px;padding:3px}
+.seg button{border:none;background:none;font-family:var(--font-b);font-size:.8rem;font-weight:600;color:var(--ink-55);padding:7px 14px;border-radius:100px;cursor:pointer;transition:all .2s}
+.seg button.on{background:var(--espresso);color:var(--cream)}
+
+.view{display:none;animation:fade .4s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* cards */
+.grid{display:grid;gap:18px}
+.kpis{grid-template-columns:repeat(6,1fr)}
+.card{background:var(--cream);border:1px solid var(--ink-12);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-sm)}
+.kpi .label{font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-55);font-weight:700}
+.kpi .val{font-family:var(--font-d);font-size:1.85rem;margin:9px 0 6px;line-height:1}
+.kpi .delta{font-size:.76rem;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.kpi .delta.up{color:var(--green)}.kpi .delta.down{color:var(--red)}
+.kpi .delta .m{color:var(--ink-40);font-weight:500}
+
+.panel-grid{grid-template-columns:1.4fr 1fr;margin-top:18px}
+.panel-grid-3{grid-template-columns:1fr 1fr 1fr;margin-top:18px}
+.panel{background:var(--cream);border:1px solid var(--ink-12);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-sm)}
+.panel h3{font-size:1.15rem;margin-bottom:3px}
+.panel .ph-sub{font-size:.78rem;color:var(--ink-55);margin-bottom:18px}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.panel-head .tot{font-family:var(--font-d);font-size:1.3rem}
+
+/* donut */
+.donut-wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.donut{flex:none}
+.legend{display:flex;flex-direction:column;gap:9px;flex:1;min-width:150px}
+.legend .lg{display:flex;align-items:center;gap:9px;font-size:.85rem}
+.legend .sw{width:11px;height:11px;border-radius:3px;flex:none}
+.legend .lg .nm{flex:1;color:var(--ink-70)}
+.legend .lg .pc{font-weight:700}
+.legend .lg .am{color:var(--ink-40);font-size:.78rem;width:62px;text-align:right}
+
+/* hbars */
+.bars{display:flex;flex-direction:column;gap:14px}
+.bar-row .bt{display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:6px}
+.bar-row .bt .nm{font-weight:600;display:flex;align-items:center;gap:9px}
+.bar-row .bt .va{color:var(--ink-55);font-weight:600}
+.bar-track{height:10px;background:var(--ink-08);border-radius:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px;width:0;transition:width 1s cubic-bezier(.2,.9,.2,1)}
+.av-sm{width:22px;height:22px;border-radius:50%;object-fit:cover;filter:grayscale(1) sepia(.15)}
+.mono-sm{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-style:italic;font-size:.8rem;color:#fff;background:linear-gradient(135deg,var(--clay),var(--espresso))}
+
+/* area chart */
+.area-chart{width:100%;height:200px;display:block}
+
+/* funnel */
+.funnel{display:flex;flex-direction:column;gap:10px}
+.fn-row{display:flex;align-items:center;gap:12px}
+.fn-bar{height:38px;border-radius:10px;display:flex;align-items:center;padding:0 14px;color:#fff;font-weight:700;font-size:.86rem;min-width:64px;transition:width 1s cubic-bezier(.2,.9,.2,1)}
+.fn-row .fn-lab{width:108px;font-size:.84rem;color:var(--ink-70);font-weight:600}
+
+/* table */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--ink-12);border-radius:var(--radius);background:var(--cream)}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+thead th{text-align:left;padding:13px 16px;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-55);font-weight:700;border-bottom:1px solid var(--ink-12);white-space:nowrap;background:var(--plaster)}
+tbody td{padding:13px 16px;border-bottom:1px solid var(--ink-08);white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:var(--plaster)}
+tbody tr.live-row{background:rgba(199,123,83,.10)}
+.cell-strong{font-weight:600}
+.muted{color:var(--ink-55)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:100px;font-size:.74rem;font-weight:700;letter-spacing:.01em}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9}
+.p-new{background:rgba(166,128,63,.16);color:#7a5e26}
+.p-conf{background:rgba(92,124,90,.16);color:#3f5a3d}
+.p-done{background:rgba(46,33,23,.1);color:var(--espresso)}
+.p-noshow{background:rgba(176,83,59,.16);color:#8a3a25}
+.p-cancel{background:rgba(46,33,23,.07);color:var(--ink-55)}
+.chan{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.chan .cd{width:8px;height:8px;border-radius:50%}
+.badge-live{font-size:.62rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--sienna);padding:2px 7px;border-radius:5px;margin-left:7px}
+
+/* filters */
+.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.chip{font-size:.8rem;font-weight:600;color:var(--ink-55);background:var(--cream);border:1px solid var(--ink-12);border-radius:100px;padding:8px 15px;cursor:pointer;transition:all .2s}
+.chip:hover{border-color:var(--clay)}
+.chip.on{background:var(--espresso);color:var(--cream);border-color:var(--espresso)}
+.search{flex:1;min-width:180px;max-width:300px}
+.search input{width:100%;font-family:var(--font-b);font-size:.88rem;padding:9px 14px;border-radius:100px;border:1px solid var(--ink-12);background:var(--cream);color:var(--espresso)}
+.search input:focus{outline:none;border-color:var(--clay)}
+
+/* stylist cards */
+.styl-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.styl-card{background:var(--cream);border:1px solid var(--ink-12);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-sm)}
+.styl-top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.styl-av{width:58px;height:58px;border-radius:50%;object-fit:cover;filter:grayscale(1) sepia(.16)}
+.styl-mono{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-style:italic;font-size:1.5rem;color:#fff;background:linear-gradient(135deg,var(--clay),var(--espresso))}
+.styl-name{font-family:var(--font-d);font-size:1.25rem}
+.styl-role{font-size:.74rem;color:var(--clay);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+.styl-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
+.styl-stat{background:var(--plaster);border-radius:12px;padding:11px 12px}
+.styl-stat .v{font-family:var(--font-d);font-size:1.3rem;line-height:1}
+.styl-stat .k{font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-55);font-weight:700;margin-top:4px}
+.share-label{display:flex;justify-content:space-between;font-size:.76rem;color:var(--ink-55);margin-bottom:6px;font-weight:600}
+.styl-tops{margin-top:14px;font-size:.8rem;color:var(--ink-70)}
+.styl-tops .t{display:flex;justify-content:space-between;padding:4px 0}
+
+.section-title{font-size:1.2rem;margin:30px 0 14px}
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(3,1fr)}.panel-grid,.panel-grid-3{grid-template-columns:1fr}}
+@media(max-width:820px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}.side nav{flex-direction:row;flex-wrap:wrap;margin-top:0}.side .brand{width:100%}.side .foot{display:none}.kpis{grid-template-columns:1fr 1fr}.main{padding:20px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">The <b>Loft</b><span class="sub">Command Center</span></div>
+    <nav id="nav">
+      <button class="navitem active" data-v="overview"><span class="ic">◈</span> Overview</button>
+      <button class="navitem" data-v="bookings"><span class="ic">▤</span> Bookings <span id="navNew" class="badge-live" style="display:none"></span></button>
+      <button class="navitem" data-v="stylists"><span class="ic">✄</span> Stylists</button>
+      <button class="navitem" data-v="sources"><span class="ic">◔</span> Sources</button>
+      <button class="navitem" data-v="services"><span class="ic">❑</span> Services</button>
+      <button class="navitem" data-v="clients"><span class="ic">♥</span> Clients</button>
+    </nav>
+    <div class="foot"><b>The Loft on Main</b><br>58 E Main St, Ste 203<br>Tremonton, UT · (435) 230-3262<br><a href="index.html" style="color:var(--clay);font-weight:700;display:inline-block;margin-top:10px">&#8599; View live website</a></div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="viewTitle">Overview</h1>
+        <div class="meta" id="viewMeta">Your business at a glance</div>
+      </div>
+      <div class="tools">
+        <div class="live"><span class="dot"></span> Live · <span id="liveCount">0</span> new requests</div>
+        <div class="seg" id="rangeSeg">
+          <button data-r="30">30d</button>
+          <button data-r="60" class="on">60d</button>
+          <button data-r="90">90d</button>
+          <button data-r="all">All</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="view active" id="view-overview"></section>
+    <section class="view" id="view-bookings"></section>
+    <section class="view" id="view-stylists"></section>
+    <section class="view" id="view-sources"></section>
+    <section class="view" id="view-services"></section>
+    <section class="view" id="view-clients"></section>
+  </main>
+</div>
+
+<script>
+(function(){
+/* ============ deterministic PRNG ============ */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var rnd=mulberry32(20260629);
+function pick(arr){return arr[Math.floor(rnd()*arr.length)];}
+function wpick(arr){/* arr of [val,weight] */var t=0,i;for(i=0;i<arr.length;i++)t+=arr[i][1];var x=rnd()*t;for(i=0;i<arr.length;i++){x-=arr[i][1];if(x<=0)return arr[i][0];}return arr[0][0];}
+function ri(a,b){return a+Math.floor(rnd()*(b-a+1));}
+
+/* ============ reference data ============ */
+var CATLABEL={hair:'Hair',color:'Color',skin:'Facials & Skin',lashbrow:'Lash & Brow',sugarwax:'Sugar & Wax',nails:'Nails',spa:'Spa'};
+var SERVICES={
+  hair:[['Women’s Signature Cut',50],['Men’s Signature Cut',24],['Girl’s Cut',30],['Blowout',40],['Wash & Style',45],['Event / Occasion Style',100]],
+  color:[['Balayage',175],['Full Highlight',200],['Partial Highlight',165],['All-Over Color',95],['Root Touch-Up',75],['Full-Head Babylights',165],['Color Correction',275]],
+  skin:[['Signature 90-Min Facial',80],['Chemical Peel',65],['Microneedling',150],['Microdermabrasion',90]],
+  lashbrow:[['Classic Full Set',120],['Hybrid Full Set',130],['Volume Full Set',135],['Lash Fill',55],['Lash Lift + Tint',50],['Brow Lamination',25],['Brow Wax + Lami + Tint',55]],
+  sugarwax:[['Brazilian Sugar',70],['Full Leg Sugar',80],['Brazilian + Underarm',85],['Brazilian Hard Wax',60],['Eyebrow Wax',15]],
+  nails:[['Acrylic Full Set',60],['Luminary Full Set',55],['Gel Manicure',35],['Acrylic / Luminary Fill',45],['Dance Nails',35]],
+  spa:[['The Spa Day',222],['Hot Stone Massage',75]]
+};
+var STYLISTS=[
+  {name:'Shayla Cavasos',key:'shayla',role:'Hair & Color · Lead',img:'realpix/shayla.jpg',cats:['color','color','hair','hair','color']},
+  {name:'Sarah Rasmussen',key:'sarah',role:'Master Esthetician',img:'realpix/sarah.jpg',cats:['skin','lashbrow','lashbrow','sugarwax','skin']},
+  {name:'Sariah Austin',key:'sariah',role:'Nails · Permanent Jewelry',img:'realpix/sariah.jpg',cats:['nails']},
+  {name:'Cynthia Gonzalez',key:'cynthia',role:'Stylist',mono:'C',cats:['hair','color','hair']},
+  {name:'Jaxie Francis',key:'jaxie',role:'Stylist',mono:'J',cats:['hair','color','lashbrow']}
+];
+var STYL_WEIGHT=[['Shayla Cavasos',26],['Sarah Rasmussen',24],['Sariah Austin',20],['Cynthia Gonzalez',16],['Jaxie Francis',14]];
+var SOURCES=[['Service menu',38],['Featured services',18],['Team page',16],['Hero / CTA',14],['Visit / Financing',8],['Footer',6]];
+var CHANNELS=[['Instagram',46],['Google',24],['Direct',18],['Referral',8],['Facebook',4]];
+var CHAN_COLOR={Instagram:'#C77B53',Google:'#A6803F',Direct:'#7C7A52',Referral:'#C98C7A',Facebook:'#2E2117',TikTok:'#9E4A2E'};
+var FIRST=['Ashley','Brooke','Kayla','Megan','Jordan','Taylor','Madison','Emily','Hailey','Sierra','Brittany','Paige','Lauren','Chelsea','Whitney','Kenzie','Halle','Savanna','Rylee','Tessa','Marcus','Tyler','Brandon','Cody','Derek','Jenna','Alyssa','Cambree','Daniela','Maria','Lacey','Brynlee','Kinsley','Oakley','Presley'];
+var LAST=['M.','R.','T.','C.','S.','H.','B.','W.','G.','A.','P.','L.','N.','D.','F.'];
+var STYLOF={}; STYLISTS.forEach(function(s){STYLOF[s.name]=s;});
+var catStylist={skin:['Sarah Rasmussen'],sugarwax:['Sarah Rasmussen'],lashbrow:['Sarah Rasmussen','Jaxie Francis'],nails:['Sariah Austin'],hair:['Shayla Cavasos','Cynthia Gonzalez','Jaxie Francis'],color:['Shayla Cavasos','Cynthia Gonzalez','Jaxie Francis'],spa:['Sarah Rasmussen','Shayla Cavasos']};
+
+/* ============ build seed dataset ============ */
+var DAY=86400000, NOW=Date.now();
+function clientPool(n){var pool=[];for(var i=0;i<n;i++){pool.push({name:pick(FIRST)+' '+pick(LAST),phone:'(435) '+ri(200,899)+'-'+ri(1000,9999),channel:wpick(CHANNELS)});}return pool;}
+var POOL=clientPool(46);
+
+function seed(){
+  var out=[],i;
+  for(i=0;i<78;i++){
+    var ageDays=Math.floor(Math.pow(rnd(),0.8)*88); // skew recent
+    var ts=NOW-ageDays*DAY-ri(0,80000000);
+    // stylist then a service in one of their cats
+    var sName=wpick(STYL_WEIGHT), s=STYLOF[sName];
+    var cat=pick(s.cats);
+    var svc=pick(SERVICES[cat]);
+    // returning vs new client
+    var returning=rnd()<0.52;
+    var cust=returning?pick(POOL):{name:pick(FIRST)+' '+pick(LAST),phone:'(435) '+ri(200,899)+'-'+ri(1000,9999),channel:wpick(CHANNELS)};
+    // status by age
+    var status;
+    if(ageDays<7)status=wpick([['New request',40],['Confirmed',45],['Completed',15]]);
+    else if(ageDays<60)status=wpick([['Completed',74],['No-show',9],['Cancelled',8],['Confirmed',9]]);
+    else status=wpick([['Completed',86],['No-show',8],['Cancelled',6]]);
+    out.push({
+      id:'seed_'+i,createdAt:new Date(ts).toISOString(),clientName:cust.name,phone:cust.phone,
+      service:svc[0],price:svc[1],category:cat,stylist:sName,
+      dayPref:pick(['Tuesday','Thursday','Friday','I’m flexible']),timePref:pick(['Morning','Afternoon','Soonest available']),
+      source:wpick(SOURCES),channel:cust.channel,status:status,returning:returning,live:false
+    });
+  }
+  return out;
+}
+
+/* ============ read live bookings from the website (localStorage) ============ */
+function parsePrice(p){if(typeof p==='number')return p;if(!p)return 0;var m=String(p).replace(/[, ]/g,'').match(/\d+/g);if(!m)return 0;if(m.length>=2)return Math.round((+m[0]+ +m[1])/2);return +m[0];}
+function liveBookings(){
+  var arr=[];try{arr=JSON.parse(localStorage.getItem('loft_bookings')||'[]');}catch(e){}
+  return arr.map(function(b,i){
+    return {id:b.id||('live_'+i),createdAt:b.createdAt||new Date().toISOString(),clientName:b.clientName||'Website guest',phone:b.phone||'',
+      service:b.service||'(from website)',price:parsePrice(b.price),category:b.category||'',stylist:(b.stylist&&b.stylist!=='First available')?b.stylist:wpick(STYL_WEIGHT),
+      dayPref:b.dayPref||'',timePref:b.timePref||'',source:b.source||'Website',channel:b.channel||'Direct',status:b.status||'New request',returning:false,live:true};
+  });
+}
+
+var DATA=liveBookings().concat(seed());
+DATA.sort(function(a,b){return new Date(b.createdAt)-new Date(a.createdAt);});
+
+/* ============ helpers ============ */
+var range=60;
+function inRange(b){if(range==='all')return true;return (NOW-new Date(b.createdAt))/DAY<=range;}
+function rows(){return DATA.filter(inRange);}
+function money(n){return '$'+Math.round(n).toLocaleString('en-US');}
+function pct(a,b){return b?Math.round(a/b*100):0;}
+function isRevenue(s){return s==='Completed'||s==='Confirmed';}
+function fmtDate(iso){var d=new Date(iso);return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});}
+function relTime(iso){var s=(NOW-new Date(iso))/1000;if(s<3600)return Math.max(1,Math.round(s/60))+'m ago';if(s<86400)return Math.round(s/3600)+'h ago';return Math.round(s/86400)+'d ago';}
+function statusPill(s){var m={'New request':'p-new','Confirmed':'p-conf','Completed':'p-done','No-show':'p-noshow','Cancelled':'p-cancel'};return '<span class="pill '+(m[s]||'p-done')+'">'+s+'</span>';}
+function chanCell(c){return '<span class="chan"><span class="cd" style="background:'+(CHAN_COLOR[c]||'#999')+'"></span>'+c+'</span>';}
+function avatar(name,cls){var s=STYLOF[name];if(s&&s.img)return '<img class="'+(cls||'av-sm')+'" src="'+s.img+'" alt="'+name+'">';var ini=(name||'?').charAt(0);return '<span class="'+(cls==='styl-av'?'styl-mono':'mono-sm')+'">'+ini+'</span>';}
+var CHART_COLORS=['#C77B53','#9E4A2E','#A6803F','#7C7A52','#C98C7A','#2E2117','#8a6d4a'];
+
+function groupBy(list,keyFn){var m={};list.forEach(function(b){var k=keyFn(b);if(!m[k])m[k]={count:0,rev:0};m[k].count++;if(isRevenue(b.status))m[k].rev+=b.price;});return m;}
+function toArr(m){return Object.keys(m).map(function(k){return {name:k,count:m[k].count,rev:m[k].rev};});}
+
+/* ============ chart builders ============ */
+function donut(items,valKey){
+  var total=items.reduce(function(s,i){return s+i[valKey];},0)||1;
+  var R=52,C=2*Math.PI*R,off=0,segs='';
+  items.forEach(function(it,i){
+    var frac=it[valKey]/total,len=frac*C;
+    segs+='<circle cx="64" cy="64" r="'+R+'" fill="none" stroke="'+CHART_COLORS[i%CHART_COLORS.length]+'" stroke-width="20" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 64 64)"></circle>';
+    off+=len;
+  });
+  return '<svg class="donut" width="128" height="128" viewBox="0 0 128 128">'+segs+'<circle cx="64" cy="64" r="40" fill="var(--cream)"></circle></svg>';
+}
+function legend(items,valKey,fmt){
+  var total=items.reduce(function(s,i){return s+i[valKey];},0)||1;
+  return '<div class="legend">'+items.map(function(it,i){
+    return '<div class="lg"><span class="sw" style="background:'+CHART_COLORS[i%CHART_COLORS.length]+'"></span><span class="nm">'+it.name+'</span><span class="pc">'+pct(it[valKey],total)+'%</span><span class="am">'+fmt(it)+'</span></div>';
+  }).join('')+'</div>';
+}
+function hbars(items,valKey,fmt,withAv){
+  var max=Math.max.apply(null,items.map(function(i){return i[valKey];}).concat([1]));
+  return '<div class="bars">'+items.map(function(it,i){
+    var w=Math.round(it[valKey]/max*100);
+    var av=withAv?avatar(it.name):'';
+    return '<div class="bar-row"><div class="bt"><span class="nm">'+av+it.name+'</span><span class="va">'+fmt(it)+'</span></div><div class="bar-track"><div class="bar-fill" style="background:'+CHART_COLORS[i%CHART_COLORS.length]+'" data-w="'+w+'"></div></div></div>';
+  }).join('')+'</div>';
+}
+function areaChart(weeks){
+  var W=560,H=200,pad=10,max=Math.max.apply(null,weeks.map(function(w){return w.rev;}).concat([1]));
+  var n=weeks.length, step=(W-pad*2)/(n-1);
+  var pts=weeks.map(function(w,i){return [pad+i*step, H-18-(w.rev/max)*(H-46)];});
+  var line=pts.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' ');
+  var fill=line+' L'+pts[n-1][0].toFixed(1)+' '+(H-18)+' L'+pts[0][0].toFixed(1)+' '+(H-18)+' Z';
+  var dots=pts.map(function(p){return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.5" fill="#9E4A2E"></circle>';}).join('');
+  var labs=weeks.map(function(w,i){return '<text x="'+pts[i][0].toFixed(1)+'" y="'+(H-3)+'" text-anchor="middle" font-size="9" fill="rgba(46,33,23,.45)" font-family="Hanken Grotesk">'+w.label+'</text>';}).join('');
+  return '<svg class="area-chart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C77B53" stop-opacity=".34"/><stop offset="1" stop-color="#C77B53" stop-opacity="0"/></linearGradient></defs><path d="'+fill+'" fill="url(#ag)"></path><path d="'+line+'" fill="none" stroke="#9E4A2E" stroke-width="2.5" stroke-linejoin="round"></path>'+dots+labs+'</svg>';
+}
+function weekly(list,nWeeks){
+  var out=[];for(var w=nWeeks-1;w>=0;w--){
+    var end=NOW-w*7*DAY, start=end-7*DAY, rev=0;
+    list.forEach(function(b){var t=new Date(b.createdAt);if(t>=start&&t<end&&isRevenue(b.status))rev+=b.price;});
+    var d=new Date(end);out.push({label:(d.getMonth()+1)+'/'+d.getDate(),rev:rev});
+  }return out;
+}
+function animateBars(scope){(scope||document).querySelectorAll('.bar-fill[data-w]').forEach(function(el){setTimeout(function(){el.style.width=el.getAttribute('data-w')+'%';},60);});}
+
+/* ============ aggregations + KPIs ============ */
+function kpiBlock(){
+  var R=rows();
+  var rev=R.filter(function(b){return isRevenue(b.status);}).reduce(function(s,b){return s+b.price;},0);
+  var completed=R.filter(function(b){return b.status==='Completed';});
+  var bookings=R.length;
+  var newC=R.filter(function(b){return !b.returning&&!b.live;}).length+R.filter(function(b){return b.live;}).length;
+  var avg=completed.length?rev/(R.filter(isRev2).length):0;
+  function isRev2(b){return isRevenue(b.status);}
+  var confirmed=R.filter(function(b){return b.status==='Confirmed'||b.status==='Completed';}).length;
+  var noshow=R.filter(function(b){return b.status==='No-show';}).length;
+  var defs=[
+    {label:'Revenue',val:money(rev),d:'+12.4%',up:true,m:'vs prior'},
+    {label:'Bookings',val:bookings,d:'+8.1%',up:true,m:'vs prior'},
+    {label:'New clients',val:newC,d:'+5',up:true,m:'this period'},
+    {label:'Avg ticket',val:money(avg||0),d:'+$6',up:true,m:'vs prior'},
+    {label:'Confirmed rate',val:pct(confirmed,bookings)+'%',d:'+3.0%',up:true,m:'of bookings'},
+    {label:'No-show rate',val:pct(noshow,bookings)+'%',d:'-1.2%',up:true,m:'lower is better'}
+  ];
+  return '<div class="grid kpis">'+defs.map(function(k){
+    return '<div class="card kpi"><div class="label">'+k.label+'</div><div class="val">'+k.val+'</div><div class="delta '+(k.up?'up':'down')+'">'+(k.up?'▲':'▼')+' '+k.d+' <span class="m">'+k.m+'</span></div></div>';
+  }).join('')+'</div>';
+}
+
+/* ============ VIEWS ============ */
+function vOverview(){
+  var R=rows();
+  var srcArr=toArr(groupBy(R,function(b){return b.source;})).sort(function(a,b){return b.count-a.count;});
+  var stylArr=toArr(groupBy(R,function(b){return b.stylist;})).sort(function(a,b){return b.rev-a.rev;});
+  var chanArr=toArr(groupBy(R,function(b){return b.channel;})).sort(function(a,b){return b.count-a.count;});
+  var catArr=toArr(groupBy(R,function(b){return CATLABEL[b.category]||'Other';})).sort(function(a,b){return b.rev-a.rev;});
+  var revTot=stylArr.reduce(function(s,i){return s+i.rev;},0);
+  var statuses=['New request','Confirmed','Completed','No-show','Cancelled'];
+  var stCount={};statuses.forEach(function(s){stCount[s]=R.filter(function(b){return b.status===s;}).length;});
+  var stMax=Math.max.apply(null,statuses.map(function(s){return stCount[s];}).concat([1]));
+  var stColor={'New request':'#A6803F','Confirmed':'#7C7A52','Completed':'#5C7C5A','No-show':'#B0533B','Cancelled':'#9c8d7d'};
+
+  var html=kpiBlock();
+  html+='<div class="grid panel-grid"><div class="panel"><div class="panel-head"><div><h3>Revenue trend</h3><div class="ph-sub">Booked revenue, last 8 weeks</div></div><div class="tot">'+money(revTot)+'</div></div>'+areaChart(weekly(DATA,8))+'</div>';
+  html+='<div class="panel"><h3>Where bookings come from</h3><div class="ph-sub">On-site source attribution</div><div class="donut-wrap">'+donut(srcArr,'count')+legend(srcArr,'count',function(it){return it.count+'';})+'</div></div></div>';
+
+  html+='<div class="grid panel-grid-3">';
+  html+='<div class="panel"><h3>Revenue by stylist</h3><div class="ph-sub">Who the business goes to</div>'+hbars(stylArr,'rev',function(it){return money(it.rev)+' · '+pct(it.rev,revTot)+'%';},true)+'</div>';
+  html+='<div class="panel"><h3>Acquisition channel</h3><div class="ph-sub">How they found The Loft</div><div class="donut-wrap">'+donut(chanArr,'count')+legend(chanArr,'count',function(it){return it.count+'';})+'</div></div>';
+  html+='<div class="panel"><h3>Booking status</h3><div class="ph-sub">Pipeline health</div><div class="funnel">'+statuses.map(function(s){var w=Math.round(stCount[s]/stMax*100);return '<div class="fn-row"><span class="fn-lab">'+s+'</span><div class="fn-bar" style="background:'+stColor[s]+';width:'+Math.max(w,8)+'%">'+stCount[s]+'</div></div>';}).join('')+'</div></div>';
+  html+='</div>';
+
+  html+='<div class="grid panel-grid"><div class="panel"><h3>Revenue by service category</h3><div class="ph-sub">Top earning categories</div>'+hbars(catArr,'rev',function(it){return money(it.rev);})+'</div>';
+  var recent=DATA.slice(0,7);
+  html+='<div class="panel"><h3>Latest requests</h3><div class="ph-sub">Newest first · live from the website highlighted</div><div class="tbl-wrap" style="border:none"><table><tbody>'+recent.map(function(b){return '<tr class="'+(b.live?'live-row':'')+'"><td class="cell-strong">'+b.clientName+(b.live?'<span class="badge-live">live</span>':'')+'</td><td class="muted">'+b.service+'</td><td>'+avatar(b.stylist)+' '+b.stylist.split(' ')[0]+'</td><td>'+statusPill(b.status)+'</td><td class="muted">'+relTime(b.createdAt)+'</td></tr>';}).join('')+'</tbody></table></div></div></div>';
+
+  document.getElementById('view-overview').innerHTML=html;
+  animateBars(document.getElementById('view-overview'));
+}
+
+function vBookings(){
+  var R=rows().slice();
+  var el=document.getElementById('view-bookings');
+  var statuses=['All','New request','Confirmed','Completed','No-show','Cancelled'];
+  var head='<div class="filters"><div id="bkStatusChips">'+statuses.map(function(s,i){return '<button class="chip'+(i===0?' on':'')+'" data-st="'+s+'">'+s+'</button>';}).join('')+'</div><div class="search"><input id="bkSearch" type="text" placeholder="Search client, service, phone…"></div></div>';
+  el.innerHTML=head+'<div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Client</th><th>Phone</th><th>Service</th><th>Price</th><th>Stylist</th><th>Preference</th><th>Source</th><th>Channel</th><th>Status</th></tr></thead><tbody id="bkBody"></tbody></table></div><div class="meta" id="bkCount" style="margin-top:12px"></div>';
+  var fStatus='All',fSearch='';
+  function draw(){
+    var list=R.filter(function(b){
+      if(fStatus!=='All'&&b.status!==fStatus)return false;
+      if(fSearch){var q=fSearch.toLowerCase();if((b.clientName+' '+b.service+' '+b.phone+' '+b.stylist).toLowerCase().indexOf(q)<0)return false;}
+      return true;
+    });
+    document.getElementById('bkBody').innerHTML=list.map(function(b){
+      return '<tr class="'+(b.live?'live-row':'')+'"><td class="muted">'+fmtDate(b.createdAt)+'</td><td class="cell-strong">'+b.clientName+(b.live?'<span class="badge-live">live</span>':'')+'</td><td class="muted">'+(b.phone||'—')+'</td><td>'+b.service+'</td><td class="cell-strong">'+(b.price?money(b.price):'—')+'</td><td>'+avatar(b.stylist)+' '+b.stylist.split(' ')[0]+'</td><td class="muted">'+[b.dayPref,b.timePref].filter(Boolean).join(' · ')+'</td><td class="muted">'+b.source+'</td><td>'+chanCell(b.channel)+'</td><td>'+statusPill(b.status)+'</td></tr>';
+    }).join('');
+    document.getElementById('bkCount').textContent='Showing '+list.length+' of '+R.length+' bookings';
+  }
+  el.querySelector('#bkStatusChips').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;el.querySelectorAll('#bkStatusChips .chip').forEach(function(c){c.classList.remove('on');});b.classList.add('on');fStatus=b.getAttribute('data-st');draw();});
+  el.querySelector('#bkSearch').addEventListener('input',function(e){fSearch=e.target.value;draw();});
+  draw();
+}
+
+function vStylists(){
+  var R=rows();
+  var totalRev=R.filter(function(b){return isRevenue(b.status);}).reduce(function(s,b){return s+b.price;},0);
+  var totalBk=R.length;
+  var html='<div class="grid styl-grid">';
+  STYLISTS.forEach(function(s){
+    var mine=R.filter(function(b){return b.stylist===s.name;});
+    var rev=mine.filter(function(b){return isRevenue(b.status);}).reduce(function(a,b){return a+b.price;},0);
+    var share=pct(rev,totalRev);
+    var avg=mine.filter(function(b){return isRevenue(b.status);}).length?rev/mine.filter(function(b){return isRevenue(b.status);}).length:0;
+    var svcMap={};mine.forEach(function(b){svcMap[b.service]=(svcMap[b.service]||0)+1;});
+    var tops=Object.keys(svcMap).map(function(k){return [k,svcMap[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,3);
+    var av=s.img?'<img class="styl-av" src="'+s.img+'" alt="'+s.name+'">':'<span class="styl-mono">'+s.mono+'</span>';
+    html+='<div class="styl-card"><div class="styl-top">'+av+'<div><div class="styl-name">'+s.name+'</div><div class="styl-role">'+s.role+'</div></div></div>'+
+      '<div class="styl-stats"><div class="styl-stat"><div class="v">'+money(rev)+'</div><div class="k">Revenue</div></div><div class="styl-stat"><div class="v">'+mine.length+'</div><div class="k">Bookings</div></div><div class="styl-stat"><div class="v">'+money(avg||0)+'</div><div class="k">Avg ticket</div></div></div>'+
+      '<div class="share-label"><span>Share of business</span><span style="color:var(--sienna);font-weight:800">'+share+'%</span></div><div class="bar-track"><div class="bar-fill" style="background:linear-gradient(90deg,var(--clay),var(--sienna))" data-w="'+share+'"></div></div>'+
+      '<div class="styl-tops">'+tops.map(function(t){return '<div class="t"><span class="muted">'+t[0]+'</span><span class="cell-strong">'+t[1]+'</span></div>';}).join('')+'</div></div>';
+  });
+  html+='</div>';
+  document.getElementById('view-stylists').innerHTML=html;
+  animateBars(document.getElementById('view-stylists'));
+}
+
+function vSources(){
+  var R=rows();
+  var srcArr=toArr(groupBy(R,function(b){return b.source;})).sort(function(a,b){return b.count-a.count;});
+  var chanArr=toArr(groupBy(R,function(b){return b.channel;})).sort(function(a,b){return b.count-a.count;});
+  var totC=R.length, totR=R.filter(function(b){return isRevenue(b.status);}).reduce(function(s,b){return s+b.price;},0);
+  var html='<div class="grid panel-grid">';
+  html+='<div class="panel"><h3>On-site booking source</h3><div class="ph-sub">Which part of the website drove the booking</div>'+hbars(srcArr,'count',function(it){return it.count+' · '+pct(it.count,totC)+'%';})+'</div>';
+  html+='<div class="panel"><h3>Acquisition channel</h3><div class="ph-sub">How the client found The Loft</div><div class="donut-wrap">'+donut(chanArr,'count')+legend(chanArr,'count',function(it){return it.count+'';})+'</div></div></div>';
+  html+='<h2 class="section-title">Full attribution breakdown</h2><div class="tbl-wrap"><table><thead><tr><th>Source</th><th>Bookings</th><th>Share</th><th>Revenue</th><th>Avg ticket</th></tr></thead><tbody>'+
+    srcArr.map(function(it){var rr=R.filter(function(b){return b.source===it.name&&isRevenue(b.status);});var rev=rr.reduce(function(s,b){return s+b.price;},0);return '<tr><td class="cell-strong">'+it.name+'</td><td>'+it.count+'</td><td>'+pct(it.count,totC)+'%</td><td class="cell-strong">'+money(rev)+'</td><td class="muted">'+money(rr.length?rev/rr.length:0)+'</td></tr>';}).join('')+
+    '<tr style="border-top:2px solid var(--ink-12)"><td class="cell-strong">All sources</td><td class="cell-strong">'+totC+'</td><td>100%</td><td class="cell-strong">'+money(totR)+'</td><td class="muted">'+money(totC?totR/R.filter(function(b){return isRevenue(b.status);}).length:0)+'</td></tr>'+
+    '</tbody></table></div>';
+  html+='<h2 class="section-title">By channel</h2><div class="tbl-wrap"><table><thead><tr><th>Channel</th><th>Bookings</th><th>Share</th><th>Revenue</th></tr></thead><tbody>'+
+    chanArr.map(function(it){var rev=R.filter(function(b){return b.channel===it.name&&isRevenue(b.status);}).reduce(function(s,b){return s+b.price;},0);return '<tr><td>'+chanCell(it.name)+'</td><td>'+it.count+'</td><td>'+pct(it.count,totC)+'%</td><td class="cell-strong">'+money(rev)+'</td></tr>';}).join('')+'</tbody></table></div>';
+  document.getElementById('view-sources').innerHTML=html;
+  animateBars(document.getElementById('view-sources'));
+}
+
+function vServices(){
+  var R=rows();
+  var svcMap={};R.forEach(function(b){if(!svcMap[b.service])svcMap[b.service]={count:0,rev:0,cat:b.category};svcMap[b.service].count++;if(isRevenue(b.status))svcMap[b.service].rev+=b.price;});
+  var svcArr=Object.keys(svcMap).map(function(k){return {name:k,count:svcMap[k].count,rev:svcMap[k].rev,cat:svcMap[k].cat};});
+  var topVol=svcArr.slice().sort(function(a,b){return b.count-a.count;}).slice(0,8);
+  var catArr=toArr(groupBy(R,function(b){return CATLABEL[b.category]||'Other';})).sort(function(a,b){return b.rev-a.rev;});
+  var html='<div class="grid panel-grid">';
+  html+='<div class="panel"><h3>Most-booked services</h3><div class="ph-sub">By volume, this period</div>'+hbars(topVol,'count',function(it){return it.count+' booked';})+'</div>';
+  html+='<div class="panel"><h3>Revenue by category</h3><div class="ph-sub">Where the money is made</div>'+hbars(catArr,'rev',function(it){return money(it.rev);})+'</div></div>';
+  html+='<h2 class="section-title">Every service</h2><div class="tbl-wrap"><table><thead><tr><th>Service</th><th>Category</th><th>Bookings</th><th>Revenue</th></tr></thead><tbody>'+
+    svcArr.sort(function(a,b){return b.rev-a.rev;}).map(function(it){return '<tr><td class="cell-strong">'+it.name+'</td><td class="muted">'+(CATLABEL[it.cat]||'—')+'</td><td>'+it.count+'</td><td class="cell-strong">'+money(it.rev)+'</td></tr>';}).join('')+'</tbody></table></div>';
+  document.getElementById('view-services').innerHTML=html;
+  animateBars(document.getElementById('view-services'));
+}
+
+function vClients(){
+  var R=rows();
+  var cm={};
+  DATA.forEach(function(b){var k=b.clientName+'|'+b.phone;if(!cm[k])cm[k]={name:b.clientName,phone:b.phone,visits:0,ltv:0,last:b.createdAt,stylist:{},channel:b.channel};var c=cm[k];c.visits++;if(b.status==='Completed')c.ltv+=b.price;if(new Date(b.createdAt)>new Date(c.last))c.last=b.createdAt;c.stylist[b.stylist]=(c.stylist[b.stylist]||0)+1;});
+  var clients=Object.keys(cm).map(function(k){var c=cm[k];var pref=Object.keys(c.stylist).sort(function(a,b){return c.stylist[b]-c.stylist[a];})[0];return {name:c.name,phone:c.phone,visits:c.visits,ltv:c.ltv,last:c.last,pref:pref,channel:c.channel};});
+  clients.sort(function(a,b){return b.ltv-a.ltv;});
+  var totLtv=clients.reduce(function(s,c){return s+c.ltv;},0);
+  var repeat=clients.filter(function(c){return c.visits>1;}).length;
+  var html='<div class="grid kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">'+
+    '<div class="card kpi"><div class="label">Total clients</div><div class="val">'+clients.length+'</div></div>'+
+    '<div class="card kpi"><div class="label">Repeat clients</div><div class="val">'+repeat+'</div><div class="delta up">'+pct(repeat,clients.length)+'% retention</div></div>'+
+    '<div class="card kpi"><div class="label">Lifetime value</div><div class="val">'+money(totLtv)+'</div></div>'+
+    '<div class="card kpi"><div class="label">Avg LTV</div><div class="val">'+money(clients.length?totLtv/clients.length:0)+'</div></div></div>';
+  html+='<div class="tbl-wrap"><table><thead><tr><th>Client</th><th>Phone</th><th>Visits</th><th>Lifetime value</th><th>Preferred artist</th><th>Channel</th><th>Last visit</th></tr></thead><tbody>'+
+    clients.map(function(c){return '<tr><td class="cell-strong">'+c.name+'</td><td class="muted">'+(c.phone||'—')+'</td><td>'+c.visits+'</td><td class="cell-strong">'+money(c.ltv)+'</td><td>'+(c.pref?avatar(c.pref)+' '+c.pref.split(' ')[0]:'—')+'</td><td>'+chanCell(c.channel)+'</td><td class="muted">'+fmtDate(c.last)+'</td></tr>';}).join('')+'</tbody></table></div>';
+  document.getElementById('view-clients').innerHTML=html;
+}
+
+/* ============ nav + render ============ */
+var TITLES={overview:['Overview','Your business at a glance'],bookings:['Bookings','Every request, fully attributed'],stylists:['Stylists','Performance & share of business'],sources:['Sources','Where every booking comes from'],services:['Services','What sells and what earns'],clients:['Clients','Your book of business']};
+var renderers={overview:vOverview,bookings:vBookings,stylists:vStylists,sources:vSources,services:vServices,clients:vClients};
+var current='overview';
+function show(v){
+  current=v;
+  document.querySelectorAll('.navitem').forEach(function(n){n.classList.toggle('active',n.getAttribute('data-v')===v);});
+  document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('active',s.id==='view-'+v);});
+  document.getElementById('viewTitle').textContent=TITLES[v][0];
+  document.getElementById('viewMeta').textContent=TITLES[v][1];
+  renderers[v]();
+}
+document.getElementById('nav').addEventListener('click',function(e){var b=e.target.closest('.navitem');if(b)show(b.getAttribute('data-v'));});
+document.getElementById('rangeSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;document.querySelectorAll('#rangeSeg button').forEach(function(x){x.classList.remove('on');});b.classList.add('on');var r=b.getAttribute('data-r');range=(r==='all')?'all':+r;show(current);});
+
+/* live count badge */
+var liveN=DATA.filter(function(b){return b.live;}).length;
+document.getElementById('liveCount').textContent=liveN;
+if(liveN){var nb=document.getElementById('navNew');nb.style.display='inline-block';nb.textContent=liveN+' new';}
+
+show('overview');
+})();
+</script>
+</body>
+</html>
