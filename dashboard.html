@@ -153,7 +153,41 @@ tbody tr.live-row{background:rgba(199,123,83,.10)}
 
 .section-title{font-size:1.2rem;margin:30px 0 14px}
 @media(max-width:1180px){.kpis{grid-template-columns:repeat(3,1fr)}.panel-grid,.panel-grid-3{grid-template-columns:1fr}}
-@media(max-width:820px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}.side nav{flex-direction:row;flex-wrap:wrap;margin-top:0}.side .brand{width:100%}.side .foot{display:none}.kpis{grid-template-columns:1fr 1fr}.main{padding:20px}}
+@media(max-width:820px){
+  .app{grid-template-columns:1fr}
+  .side{position:sticky;top:0;z-index:50;height:auto;flex-direction:column;align-items:stretch;gap:8px;padding:13px 14px}
+  .side .brand{font-size:1.25rem;display:flex;align-items:baseline;gap:9px}
+  .side .brand .sub{margin-top:0}
+  .side nav{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;margin-top:0;gap:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .side nav::-webkit-scrollbar{display:none}
+  .navitem{white-space:nowrap;padding:9px 13px;font-size:.85rem}
+  .side .foot{display:none}
+  .kpis{grid-template-columns:1fr 1fr}
+  .main{padding:18px 16px 48px}
+  .topbar h1{font-size:1.5rem}
+}
+@media(max-width:560px){
+  body{font-size:14px}
+  .main{padding:14px 12px 42px}
+  .topbar{margin-bottom:16px;gap:12px}
+  .topbar h1{font-size:1.3rem}
+  .topbar .tools{gap:8px}
+  .live{padding:7px 12px;font-size:.74rem}
+  .seg button{padding:6px 11px;font-size:.73rem}
+  .kpi .val{font-size:1.45rem}
+  .kpi .label{font-size:.62rem}
+  .panel{padding:17px 15px}
+  .card{padding:15px}
+  .grid,.panel-grid,.panel-grid-3{gap:13px}
+  .donut-wrap{justify-content:center}
+  .section-title{font-size:1.05rem}
+  thead th{padding:10px 11px;font-size:.6rem}
+  tbody td{padding:10px 11px}
+  table{font-size:.8rem}
+  .styl-stat{padding:9px}
+  .styl-stat .v{font-size:1.1rem}
+  .chip{padding:7px 12px;font-size:.76rem}
+}
 </style>
 </head>
 <body>
